@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bonafide Cravings POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #12366b;
+      --blue: #1e4f92;
+      --yellow: #f8ca42;
+      --sky: #edf7ff;
+      --ink: #17243d;
+      --white: #ffffff;
+      --line: #d7e4ef;
+      --red: #d94a55;
+      --green: #21795a;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: var(--sky); color: var(--ink); font-family: "Nunito", sans-serif; }
+    button { font: inherit; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+    .main { min-width: 0; padding: 18px 20px 28px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { width: 46px; height: 46px; border-radius: 12px; background: var(--navy); color: var(--yellow); display: grid; place-items: center; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 22px; }
+    h1 { margin: 0; font-family: "Fredoka", sans-serif; color: var(--navy); font-size: 26px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+    .tab { border: 2px solid transparent; background: white; color: var(--navy); border-radius: 8px; min-height: 42px; padding: 8px 14px; cursor: pointer; font-weight: 800; white-space: nowrap; }
+    .tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .item { min-height: 112px; border: 2px solid var(--line); border-radius: 8px; background: white; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; box-shadow: 0 3px 10px rgba(18,54,107,.06); text-align: left; }
+    .item:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .item-name { font-family: "Fredoka", sans-serif; font-size: 17px; line-height: 1.12; font-weight: 600; }
+    .item-bottom { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
+    .price { color: var(--navy); font-family: "Fredoka", sans-serif; font-size: 20px; font-weight: 700; }
+    .qty { min-width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); color: var(--navy); font-weight: 900; }
+    .sidebar { height: 100vh; position: sticky; top: 0; background: white; border-left: 1px solid var(--line); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+    .side-head { background: var(--navy); color: white; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .side-head h2 { margin: 0; font-family: "Fredoka", sans-serif; }
+    .order-count { background: var(--yellow); color: var(--navy); border-radius: 999px; padding: 3px 9px; font-weight: 900; }
+    .ice-toggle { margin: 12px 16px 6px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; }
+    .ice-toggle strong { color: var(--navy); }
+    .cart { overflow-y: auto; padding: 8px 16px 12px; }
+    .empty { height: 160px; display: grid; place-items: center; color: #71839a; text-align: center; }
+    .cart-item { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    .cart-top { display: flex; justify-content: space-between; gap: 8px; }
+    .cart-name { font-weight: 800; }
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .stepper button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--navy); color: white; cursor: pointer; font-weight: 900; }
+    .cart-addon { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+    .cart-footer { border-top: 1px solid var(--line); padding: 14px 16px; background: white; }
+    .total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .total-row span { color: #71839a; font-weight: 800; }
+    .total-row strong { font-family: "Fredoka", sans-serif; color: var(--navy); font-size: 28px; }
+    .actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+    .action { min-height: 48px; border: 0; border-radius: 8px; font-weight: 900; cursor: pointer; }
+    .clear { background: #edf1f5; color: var(--ink); }
+    .checkout { background: var(--yellow); color: var(--navy); }
+    .auth-gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--sky); }
+    .auth-panel { width: min(100%, 420px); padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .auth-panel h1 { margin-bottom: 8px; }
+    .auth-panel p { color: #5d6d82; }
+    .auth-panel label { display: block; margin-top: 12px; color: var(--navy); font-weight: 800; }
+    .auth-panel input { width: 100%; min-height: 42px; margin-top: 5px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
+    .auth-panel button { width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 6px; background: var(--navy); color: white; cursor: pointer; font-weight: 900; }
+    .auth-panel button.secondary { background: #edf1f5; color: var(--ink); }
+    .auth-status { min-height: 24px; color: var(--red); font-size: 14px; }
+    .sign-out { border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 7px 10px; background: transparent; color: white; cursor: pointer; font-weight: 800; }
+    .connection-status { font-size: 12px; font-weight: 800; }
+    .action:disabled { opacity: .45; cursor: not-allowed; }
+    .orders { margin-top: 14px; }
+    .orders-head { display: flex; align-items: center; justify-content: space-between; }
+    .orders-head h2 { margin: 0 0 8px; font-family: "Fredoka", sans-serif; color: var(--navy); }
+    .report-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+    .report-date { display: flex; align-items: center; gap: 8px; color: var(--navy); font-weight: 800; }
+    .report-date input { min-height: 40px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; color: var(--navy); font: inherit; }
+    .clear-day { min-height: 40px; border: 1px solid #efb9bd; border-radius: 6px; padding: 7px 10px; background: #fff3f3; color: #a42f39; cursor: pointer; font-weight: 900; }
+    .clear-day:disabled { opacity: .45; cursor: not-allowed; }
+    .sales-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .summary-card { background: white; border: 1px solid var(--line); border-left: 5px solid var(--yellow); border-radius: 8px; padding: 12px 14px; }
+    .summary-card.sales { border-left-color: var(--green); }
+    .summary-card.pending { border-left-color: var(--red); }
+    .summary-card span { display: block; color: #71839a; font-size: 13px; font-weight: 800; }
+    .summary-card strong { display: block; margin-top: 2px; color: var(--navy); font-family: "Fredoka", sans-serif; font-size: 24px; }
+    .inventory { margin: 0 0 14px; }
+    .inventory h2 { margin: 0 0 8px; font-family: "Fredoka", sans-serif; color: var(--navy); }
+    .inventory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .stock-card { background: white; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+    .stock-card h3 { margin: 0 0 8px; font-family: "Fredoka", sans-serif; font-size: 16px; color: var(--navy); }
+    .opening-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .opening-field label { color: #71839a; font-size: 13px; font-weight: 800; }
+    .opening-field input { width: 78px; height: 38px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; color: var(--navy); font-family: "Fredoka", sans-serif; font-size: 17px; font-weight: 700; text-align: right; }
+    .stock-numbers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .stock-number { background: #f2f7fb; border-radius: 6px; padding: 7px; }
+    .stock-number span { display: block; color: #71839a; font-size: 12px; font-weight: 800; }
+    .stock-number strong { display: block; color: var(--navy); font-family: "Fredoka", sans-serif; font-size: 20px; }
+    .stock-number.remaining strong.low { color: var(--red); }
+    .orders-list { display: grid; gap: 8px; }
+    .order { background: white; border: 1px solid var(--line); border-left: 5px solid var(--yellow); border-radius: 8px; padding: 10px 12px; }
+    .order.done { border-left-color: var(--green); opacity: .72; }
+    .order-top { display: flex; justify-content: space-between; gap: 8px; }
+    .order-items { font-size: 13px; color: #5d6d82; margin: 5px 0; }
+    .complete { border: 0; background: var(--navy); color: white; border-radius: 6px; padding: 6px 9px; cursor: pointer; font-weight: 800; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; padding-bottom: 310px; }
+      .sidebar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; top: auto; height: 310px; border-left: 0; border-top: 3px solid var(--yellow); }
+      .main { padding: 12px 12px 20px; }
+      .topbar { align-items: flex-start; }
+      .sales-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .summary-card { padding: 8px 9px; }
+      .summary-card strong { font-size: 18px; }
+      .summary-card span { font-size: 11px; }
+      .report-controls { align-items: stretch; flex-direction: column; }
+      .report-date { justify-content: space-between; }
+      .report-date input, .clear-day { width: 100%; }
+      .inventory-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 21px; }
+      .brand-mark { width: 40px; height: 40px; }
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .item { min-height: 104px; padding: 10px; }
+      .cart { max-height: 100px; }
+      .empty { height: 70px; }
+      .ice-toggle { margin: 7px 10px 4px; padding: 6px 10px; }
+      .cart { padding: 4px 10px 6px; }
+      .cart-footer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-gate" id="authGate">
+    <form class="auth-panel" id="authForm">
+      <h1>Bonafide Cravings</h1>
+      <p id="authMessage">Sign in to load this store’s saved orders and inventory.</p>
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" autocomplete="username" required>
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required>
+      <button id="signInBtn" type="submit">SIGN IN</button>
+      <button class="secondary" id="localModeBtn" type="button">USE THIS DEVICE ONLY</button>
+      <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+  <div class="app" id="posApp" hidden>
+    <main class="main">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">BC</div>
+          <h1>Bonafide Cravings</h1>
+        </div>
+        <div><span class="connection-status" id="connectionStatus"></span> <button class="sign-out" id="signOutBtn" type="button">SIGN OUT</button></div>
+      </header>
+      <nav class="tabs" id="tabs"></nav>
+      <section class="menu-grid" id="menuGrid"></section>
+      <section class="report-controls" aria-label="Daily report controls">
+        <label class="report-date" for="reportDate">Report date <input id="reportDate" type="date"></label>
+        <button class="clear-day" id="clearDayBtn" type="button" disabled>Clear selected day’s orders</button>
+      </section>
+      <section class="sales-summary" aria-label="Daily sales summary">
+        <div class="summary-card"><span>Completed Orders</span><strong id="completedCount">0</strong></div>
+        <div class="summary-card sales"><span>Completed Sales</span><strong id="salesTotal">₹0</strong></div>
+        <div class="summary-card pending"><span>Pending Orders</span><strong id="pendingCount">0</strong></div>
+      </section>
+      <section class="inventory">
+        <h2>Inventory for selected day</h2>
+        <div class="inventory-grid">
+          <article class="stock-card">
+            <h3>Brownie</h3>
+            <div class="opening-field"><label for="opening-brownie">Opening Balance</label><input id="opening-brownie" type="number" min="0" step="1" data-stock="brownie"></div>
+            <div class="stock-numbers">
+              <div class="stock-number"><span>Used</span><strong id="used-brownie">0</strong></div>
+              <div class="stock-number remaining"><span>Closing Stock</span><strong id="closing-brownie">0</strong></div>
+            </div>
+          </article>
+          <article class="stock-card">
+            <h3>Waffle Packing</h3>
+            <div class="opening-field"><label for="opening-waffle">Opening Balance</label><input id="opening-waffle" type="number" min="0" step="1" data-stock="waffle"></div>
+            <div class="stock-numbers">
+              <div class="stock-number"><span>Used</span><strong id="used-waffle">0</strong></div>
+              <div class="stock-number remaining"><span>Closing Stock</span><strong id="closing-waffle">0</strong></div>
+            </div>
+          </article>
+          <article class="stock-card">
+            <h3>Cake Bowl Packing</h3>
+            <div class="opening-field"><label for="opening-bowl">Opening Balance</label><input id="opening-bowl" type="number" min="0" step="1" data-stock="bowl"></div>
+            <div class="stock-numbers">
+              <div class="stock-number"><span>Used</span><strong id="used-bowl">0</strong></div>
+              <div class="stock-number remaining"><span>Closing Stock</span><strong id="closing-bowl">0</strong></div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="orders">
+        <div class="orders-head"><h2>Orders for selected day</h2></div>
+        <div class="orders-list" id="ordersList"></div>
+      </section>
+    </main>
+
+    <aside class="sidebar">
+      <div class="side-head">
+        <h2>Current Order</h2>
+        <span class="order-count" id="itemCount">0 items</span>
+      </div>
+      <div class="ice-toggle">
+        <div><strong>Add Ice Cream</strong><br><span>₹20 per scoop</span></div>
+      </div>
+      <div class="cart" id="cart"></div>
+      <div class="cart-footer">
+        <div class="total-row"><span>Total</span><strong id="total">₹0</strong></div>
+        <div class="actions">
+          <button class="action clear" id="clearBtn">CLEAR</button>
+          <button class="action checkout" id="checkoutBtn">ADD ORDER</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://wvbqlfjqcvdxmvvpefrb.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2YnFsZmpxY3ZkeG12dnBlZnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNDcwODMsImV4cCI6MjExMjgyMzA4M30.YdiWdIdrvhg-emfNrbcFToPU3uzOo8Vl47fecDxm8vs";
+    const STORE_ID = "bonafide-cravings";
+    const CLOUD_CONFIGURED = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+    const supabaseClient = CLOUD_CONFIGURED && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const categories = [
+      { name: "Mini Stick Waffles", items: [
+        ["Dark Chocolate", 49], ["Milk Chocolate", 49], ["White Chocolate", 59],
+        ["Oreo (Dark/Milk)", 69], ["Kitkat (Dark/Milk)", 69], ["Oreo (White)", 79],
+        ["Kitkat (White)", 79], ["Red Velvet", 89], ["Blueberry", 89],
+        ["Triple Chocolate", 89], ["Nutella Overload", 89], ["Biscoff", 99]
+      ]},
+      { name: "Special Brownie", items: [
+        ["Chocolate Brownie", 79], ["Triple Chocolate Brownie", 99],
+        ["Nutella Brownie", 119], ["Biscoff Brownie", 129]
+      ]},
+      { name: "Special Cake Bowl", items: [
+        ["Chocolate Bowl", 159], ["Oreo Bowl", 169], ["Triple Chocolate Bowl", 179],
+        ["Nutella Bowl", 189], ["Biscoff Bowl", 199]
+      ]}
+    ];
+
+    const money = value => "₹" + value.toLocaleString("en-IN");
+    const products = categories.flatMap((category, categoryIndex) =>
+      category.items.map(([name, price], itemIndex) => ({
+        id: `${categoryIndex}-${itemIndex}`,
+        name,
+        price,
+        category: category.name
+      }))
+    );
+
+    let activeCategory = 0;
+    let cart = [];
+    let selectedId = null;
+    let orders = [];
+    let selectedDate = todayKey();
+    let inventoryByDate = {};
+    let inventory = {
+      brownie: 0,
+      waffle: 0,
+      bowl: 0
+    };
+
+    function todayKey() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    let cloudMode = false;
+    let saveQueue = Promise.resolve();
+
+    function emptyInventory() {
+      return { brownie: 0, waffle: 0, bowl: 0 };
+    }
+
+    function normalizeInventory(value) {
+      return {
+        brownie: Number(value?.brownie) || 0,
+        waffle: Number(value?.waffle) || 0,
+        bowl: Number(value?.bowl) || 0
+      };
+    }
+
+    function selectReportDate(date) {
+      selectedDate = date || todayKey();
+      inventory = inventoryByDate[selectedDate] || emptyInventory();
+    }
+
+    function readLocalData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("bonafide_new_pos") || "null");
+        if (saved && Array.isArray(saved.orders)) {
+          orders = saved.orders.map(order => ({ ...order, date: order.date || todayKey() }));
+        }
+        if (saved && saved.inventoryByDate && typeof saved.inventoryByDate === "object") {
+          inventoryByDate = Object.fromEntries(Object.entries(saved.inventoryByDate).map(([date, value]) => [date, normalizeInventory(value)]));
+        } else if (saved && saved.inventory && typeof saved.inventory === "object") {
+          inventoryByDate = { [todayKey()]: normalizeInventory(saved.inventory) };
+        }
+      } catch (_) {}
+      selectReportDate(todayKey());
+    }
+
+    function save() {
+      inventoryByDate[selectedDate] = { ...inventory };
+      const state = { orders, inventoryByDate };
+      localStorage.setItem("bonafide_new_pos", JSON.stringify(state));
+      if (!cloudMode) return;
+
+      const orderRows = orders.map(order => ({
+        id: String(order.id),
+        store_id: STORE_ID,
+        order_number: Number(order.number),
+        order_date: order.date || todayKey(),
+        items: order.items,
+        total: Number(order.total),
+        done: Boolean(order.done)
+      }));
+      const inventoryRows = Object.entries(inventoryByDate).flatMap(([inventory_date, balances]) =>
+        Object.entries(balances).map(([stock_type, opening_balance]) => ({
+          store_id: STORE_ID,
+          inventory_date,
+          stock_type,
+          opening_balance
+        }))
+      );
+      saveQueue = saveQueue.then(async () => {
+        const orderResult = orderRows.length
+          ? await supabaseClient.from("pos_orders").upsert(orderRows)
+          : { error: null };
+        if (orderResult.error) throw orderResult.error;
+        if (inventoryRows.length) {
+          const inventoryResult = await supabaseClient.from("pos_inventory").upsert(inventoryRows);
+          if (inventoryResult.error) throw inventoryResult.error;
+        }
+        document.getElementById("connectionStatus").textContent = "Saved to cloud";
+      }).catch(error => {
+        document.getElementById("connectionStatus").textContent = "Cloud save failed; data is on this device";
+        console.error("Cloud save failed:", error);
+      });
+    }
+
+    async function loadCloudData() {
+      const [ordersResult, inventoryResult] = await Promise.all([
+        supabaseClient.from("pos_orders").select("id, order_number, order_date, items, total, done").eq("store_id", STORE_ID),
+        supabaseClient.from("pos_inventory").select("inventory_date, stock_type, opening_balance").eq("store_id", STORE_ID)
+      ]);
+      if (ordersResult.error) throw ordersResult.error;
+      if (inventoryResult.error) throw inventoryResult.error;
+
+      if (ordersResult.data.length || inventoryResult.data.length) {
+        orders = ordersResult.data.map(row => ({
+          id: row.id,
+          number: row.order_number,
+          date: row.order_date,
+          items: row.items,
+          total: Number(row.total),
+          done: row.done
+        }));
+        inventoryByDate = {};
+        inventoryResult.data.forEach(row => {
+          const date = row.inventory_date || todayKey();
+          inventoryByDate[date] ||= emptyInventory();
+          if (Object.hasOwn(inventoryByDate[date], row.stock_type)) {
+            inventoryByDate[date][row.stock_type] = Number(row.opening_balance) || 0;
+          }
+        });
+        selectReportDate(todayKey());
+        localStorage.setItem("bonafide_new_pos", JSON.stringify({ orders, inventoryByDate }));
+      } else {
+        readLocalData();
+        if (orders.length || Object.keys(inventoryByDate).length) save();
+      }
+    }
+
+    function renderApp() {
+      document.getElementById("authGate").hidden = true;
+      document.getElementById("posApp").hidden = false;
+      renderTabs();
+      renderMenu();
+      renderCart();
+      renderOrders();
+    }
+
+    async function signIn(email, password) {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      cloudMode = true;
+      await loadCloudData();
+      document.getElementById("connectionStatus").textContent = "Connected to cloud";
+      renderApp();
+      return data;
+    }
+
+    function renderTabs() {
+      document.getElementById("tabs").innerHTML = categories.map((category, index) =>
+        `<button class="tab ${index === activeCategory ? "active" : ""}" data-category="${index}">${category.name}</button>`
+      ).join("");
+    }
+
+    function renderMenu() {
+      const items = categories[activeCategory].items;
+      document.getElementById("menuGrid").innerHTML = items.map(([name, price]) => {
+        const productIndex = products.findIndex(product => product.name === name);
+        const product = products[productIndex];
+        const cartItem = cart.find(item => item.id === product.id);
+        return `<button class="item" data-id="${product.id}">
+          <span class="item-name">${name}</span>
+          <span class="item-bottom"><span class="price">${money(price)}</span>${cartItem ? `<span class="qty">${cartItem.qty}</span>` : ""}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function cartTotal() {
+      return cart.reduce((sum, item) => sum + item.qty * item.price + item.ice * 20, 0);
+    }
+
+    function cartCount() {
+      return cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function renderCart() {
+      const cartElement = document.getElementById("cart");
+      if (!cart.length) {
+        cartElement.innerHTML = `<div class="empty">Tap a menu item<br>to start an order</div>`;
+      } else {
+        cartElement.innerHTML = cart.map(item => `<div class="cart-item" data-cart-id="${item.id}" style="${selectedId === item.id ? "border-color:#f8ca42" : ""}">
+          <div class="cart-top">
+            <span class="cart-name">${item.name}</span>
+            <span><strong>${money(item.qty * item.price)}</strong></span>
+          </div>
+          <div class="cart-addon">
+            <span>Add ice cream: <strong>${money(item.ice * 20)}</strong></span>
+            <div class="stepper">
+              <button data-action="ice-minus" data-id="${item.id}" aria-label="Remove ice cream">−</button>
+              <span>${item.ice}</span>
+              <button data-action="ice-plus" data-id="${item.id}" aria-label="Add ice cream">+</button>
+            </div>
+          </div>
+          <div class="cart-addon">
+            <span>Quantity</span>
+            <div class="stepper">
+              <button data-action="qty-minus" data-id="${item.id}" aria-label="Decrease quantity">−</button>
+              <span>${item.qty}</span>
+              <button data-action="qty-plus" data-id="${item.id}" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+        </div>`).join("");
+      }
+      document.getElementById("total").textContent = money(cartTotal());
+      document.getElementById("itemCount").textContent = `${cartCount()} ${cartCount() === 1 ? "item" : "items"}`;
+      document.getElementById("clearBtn").disabled = cart.length === 0;
+      document.getElementById("checkoutBtn").disabled = cart.length === 0;
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("ordersList");
+      const dateOrders = orders.filter(order => (order.date || todayKey()) === selectedDate);
+      const completedOrders = dateOrders.filter(order => order.done);
+      const pendingOrders = dateOrders.filter(order => !order.done);
+      const completedSales = completedOrders.reduce((sum, order) => sum + order.total, 0);
+
+      document.getElementById("reportDate").value = selectedDate;
+      document.getElementById("completedCount").textContent = completedOrders.length;
+      document.getElementById("salesTotal").textContent = money(completedSales);
+      document.getElementById("pendingCount").textContent = pendingOrders.length;
+      document.getElementById("clearDayBtn").disabled = dateOrders.length === 0;
+      renderInventory(completedOrders);
+
+      if (!dateOrders.length) {
+        container.innerHTML = `<div class="empty" style="height:100px">No orders for ${selectedDate}</div>`;
+        return;
+      }
+      container.innerHTML = dateOrders.map(order => {
+        const itemText = order.items.map(item => `${item.qty}× ${item.name}${item.ice ? ` +${item.ice} ice` : ""}`).join(" • ");
+        return `<div class="order ${order.done ? "done" : ""}">
+          <div class="order-top"><strong>Order #${order.number}</strong><strong>${money(order.total)}</strong></div>
+          <div class="order-items">${itemText}</div>
+          ${order.done ? "" : `<button class="complete" data-complete="${order.id}">Complete</button>`}
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("reportDate").addEventListener("change", event => {
+      selectReportDate(event.target.value);
+      renderOrders();
+    });
+
+    document.getElementById("clearDayBtn").addEventListener("click", async event => {
+      const dayOrders = orders.filter(order => (order.date || todayKey()) === selectedDate);
+      if (!dayOrders.length) return;
+      const confirmed = window.confirm(`Permanently delete ${dayOrders.length} order(s) from ${selectedDate}? This cannot be undone.`);
+      if (!confirmed) return;
+
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        if (cloudMode) {
+          const { error } = await supabaseClient.from("pos_orders").delete().eq("store_id", STORE_ID).eq("order_date", selectedDate);
+          if (error) throw error;
+        }
+        orders = orders.filter(order => (order.date || todayKey()) !== selectedDate);
+        save();
+        renderOrders();
+      } catch (error) {
+        document.getElementById("connectionStatus").textContent = "Could not clear selected-day orders";
+        window.alert(error.message || "Could not clear selected-day orders.");
+        button.disabled = false;
+      }
+    });
+
+    function renderInventory(completedOrders) {
+      const used = { brownie: 0, waffle: 0, bowl: 0 };
+
+      completedOrders.forEach(order => {
+        order.items.forEach(item => {
+          const quantity = Number(item.qty) || 0;
+          const product = products.find(entry => entry.name === item.name);
+          if (!product) return;
+
+          if (product.category === "Mini Stick Waffles") {
+            used.waffle += quantity;
+          } else if (product.category === "Special Brownie") {
+            used.waffle += quantity;
+            used.brownie += quantity;
+          } else if (product.category === "Special Cake Bowl") {
+            used.bowl += quantity;
+            used.brownie += quantity * 2;
+          }
+        });
+      });
+
+      ["brownie", "waffle", "bowl"].forEach(stock => {
+        const openingInput = document.getElementById(`opening-${stock}`);
+        openingInput.value = inventory[stock];
+        document.getElementById(`used-${stock}`).textContent = used[stock];
+        const closingElement = document.getElementById(`closing-${stock}`);
+        const closing = inventory[stock] - used[stock];
+        closingElement.textContent = closing;
+        closingElement.classList.toggle("low", closing < 0);
+      });
+    }
+
+    function addProduct(id) {
+      const product = products.find(item => item.id === id);
+      if (!product) return;
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, name: product.name, price: product.price, qty: 1, ice: 0 });
+      selectedId = id;
+      renderMenu();
+      renderCart();
+    }
+
+    document.getElementById("tabs").addEventListener("click", event => {
+      const button = event.target.closest("[data-category]");
+      if (!button) return;
+      activeCategory = Number(button.dataset.category);
+      renderTabs();
+      renderMenu();
+    });
+
+    document.getElementById("menuGrid").addEventListener("click", event => {
+      const item = event.target.closest("[data-id]");
+      if (item) addProduct(item.dataset.id);
+    });
+
+    document.getElementById("cart").addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const id = button.dataset.id;
+      const item = cart.find(entry => entry.id === id);
+      if (!item) return;
+      selectedId = id;
+      if (button.dataset.action === "qty-plus") item.qty += 1;
+      if (button.dataset.action === "qty-minus") {
+        item.qty -= 1;
+        if (item.qty < 1) item.qty = 1;
+        if (item.ice > item.qty) item.ice = item.qty;
+      }
+      if (button.dataset.action === "ice-plus") item.ice = Math.min(item.qty, item.ice + 1);
+      if (button.dataset.action === "ice-minus") item.ice = Math.max(0, item.ice - 1);
+      renderMenu();
+      renderCart();
+    });
+
+    document.getElementById("cart").addEventListener("click", event => {
+      const row = event.target.closest("[data-cart-id]");
+      if (row && !event.target.closest("[data-action]")) {
+        selectedId = row.dataset.cartId;
+        renderMenu();
+        renderCart();
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      cart = [];
+      selectedId = null;
+      renderMenu();
+      renderCart();
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (!cart.length) return;
+      const number = orders.reduce((max, order) => Math.max(max, order.number), 0) + 1;
+      const orderDate = todayKey();
+      orders.unshift({
+        id: Date.now().toString(),
+        number,
+        date: orderDate,
+        items: cart.map(item => ({ name: item.name, qty: item.qty, ice: item.ice })),
+        total: cartTotal(),
+        done: false
+      });
+      selectReportDate(orderDate);
+      cart = [];
+      selectedId = null;
+      save();
+      renderMenu();
+      renderCart();
+      renderOrders();
+    });
+
+    document.querySelector(".inventory-grid").addEventListener("input", event => {
+      const input = event.target.closest("[data-stock]");
+      if (!input) return;
+      inventory[input.dataset.stock] = Math.max(0, Number(input.value) || 0);
+      inventoryByDate[selectedDate] = { ...inventory };
+      save();
+      renderOrders();
+    });
+
+    document.getElementById("ordersList").addEventListener("click", event => {
+      const button = event.target.closest("[data-complete]");
+      if (!button) return;
+      const order = orders.find(entry => entry.id === button.dataset.complete);
+      if (order) order.done = true;
+      save();
+      renderOrders();
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const status = document.getElementById("authStatus");
+      if (!supabaseClient) {
+        status.textContent = CLOUD_CONFIGURED
+          ? "Supabase library did not load. Check your internet connection and reload."
+          : "Add your Supabase project URL and anon key in this file first.";
+        return;
+      }
+      const button = document.getElementById("signInBtn");
+      button.disabled = true;
+      status.textContent = "Connecting...";
+      try {
+        await signIn(document.getElementById("authEmail").value, document.getElementById("authPassword").value);
+        status.textContent = "";
+      } catch (error) {
+        status.textContent = error.message || "Unable to sign in or load cloud data.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("localModeBtn").addEventListener("click", () => {
+      cloudMode = false;
+      readLocalData();
+      document.getElementById("connectionStatus").textContent = "This device only";
+      renderApp();
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      cloudMode = false;
+      document.getElementById("posApp").hidden = true;
+      document.getElementById("authGate").hidden = false;
+      document.getElementById("authStatus").textContent = "Signed out.";
+      document.getElementById("authPassword").value = "";
+    });
+
+    async function restoreSession() {
+      if (!CLOUD_CONFIGURED) {
+        document.getElementById("authMessage").textContent = "Set up the free Supabase backend to sync this POS across hosted devices. You can use this device locally in the meantime.";
+        return;
+      }
+      if (!supabaseClient) {
+        document.getElementById("authStatus").textContent = "Supabase library did not load. Check your internet connection and reload.";
+        return;
+      }
+      document.getElementById("localModeBtn").hidden = false;
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        document.getElementById("authStatus").textContent = error.message;
+        return;
+      }
+      if (!data.session) return;
+      try {
+        cloudMode = true;
+        await loadCloudData();
+        document.getElementById("connectionStatus").textContent = "Connected to cloud";
+        renderApp();
+      } catch (loadError) {
+        cloudMode = false;
+        document.getElementById("authStatus").textContent = loadError.message || "Unable to load cloud data.";
+      }
+    }
+
+    if (!CLOUD_CONFIGURED) {
+      document.getElementById("authStatus").textContent = "Cloud is not configured yet.";
+    }
+    restoreSession();
+  </script>
+</body>
+</html>
